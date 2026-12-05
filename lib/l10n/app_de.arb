@@ -187,6 +187,7 @@
   "documentsTitle": "Dokumente",
   "refreshDocumentsTooltip": "Dokumente aktualisieren",
   "searchByTitleHint": "Nach Titel suchen",
+  "searchTitleAndContentHint": "Titel und Inhalt durchsuchen",
   "clearSearchTooltip": "Suche leeren",
   "filtersTooltip": "Filter",
   "connectedToServer": "Verbunden mit {serverUrl}",
