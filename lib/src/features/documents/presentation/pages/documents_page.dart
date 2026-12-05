@@ -181,7 +181,7 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                         textInputAction: TextInputAction.search,
                         onSubmitted: _submitSearch,
                         decoration: InputDecoration(
-                          hintText: l10n.searchByTitleHint,
+                          hintText: l10n.searchTitleAndContentHint,
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: query.isNotEmpty
                               ? IconButton(
