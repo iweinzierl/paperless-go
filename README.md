@@ -25,7 +25,7 @@ Paperless Go provides dedicated views for recent items, review items, and the ma
 
 ### Search, filters, and sorting
 
-The document library supports text search, sorting, and server-backed filters. You can narrow results using paperless metadata such as tags, correspondents, and document types.
+The document library supports search across document titles and content (OCR text), sorting, and server-backed filters. You can narrow results using paperless metadata such as tags, correspondents, and document types.
 
 ### Document actions
 

@@ -1148,6 +1148,12 @@ abstract class AppLocalizations {
   /// **'Search by title'**
   String get searchByTitleHint;
 
+  /// No description provided for @searchTitleAndContentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search title and content'**
+  String get searchTitleAndContentHint;
+
   /// No description provided for @clearSearchTooltip.
   ///
   /// In en, this message translates to:

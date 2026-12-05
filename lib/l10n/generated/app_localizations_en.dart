@@ -608,6 +608,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchByTitleHint => 'Search by title';
 
   @override
+  String get searchTitleAndContentHint => 'Search title and content';
+
+  @override
   String get clearSearchTooltip => 'Clear search';
 
   @override
