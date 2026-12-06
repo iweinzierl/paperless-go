@@ -6,6 +6,10 @@ analyzer:
     - build/**
     - android/**
     - ios/**
+  errors:
+    # Flutter 3.47+ deprecates package:flutter/material.dart in favour of
+    # package:material_ui, including in generated localizations.
+    deprecated_member_use: ignore
 
 linter:
   rules:
