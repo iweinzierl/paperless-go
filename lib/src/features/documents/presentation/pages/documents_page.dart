@@ -183,6 +183,9 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                         onSubmitted: _submitSearch,
                         decoration: InputDecoration(
                           hintText: l10n.searchTitleAndContentHint,
+                          hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: query.isNotEmpty
                               ? IconButton(

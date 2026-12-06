@@ -187,7 +187,7 @@
   "documentsTitle": "Documents",
   "refreshDocumentsTooltip": "Actualiser les documents",
   "searchByTitleHint": "Rechercher par titre",
-  "searchTitleAndContentHint": "Rechercher dans le titre et le contenu",
+  "searchTitleAndContentHint": "Chercher titre et contenu",
   "clearSearchTooltip": "Effacer la recherche",
   "filtersTooltip": "Filtres",
   "connectedToServer": "Connecté à {serverUrl}",
