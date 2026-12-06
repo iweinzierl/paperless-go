@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -540,7 +541,7 @@ void main() {
     expect(find.byTooltip('Show menu'), findsOneWidget);
     expect(find.byType(RefreshIndicator), findsOneWidget);
     expect(find.text('Updated just now'), findsOneWidget);
-    expect(find.text('Search by title'), findsOneWidget);
+    expect(find.text('Search title and content'), findsOneWidget);
     expect(find.text('Quarterly tax summary.pdf'), findsWidgets);
   });
 
@@ -868,7 +869,7 @@ void main() {
     expect(find.text('Updated just now'), findsOneWidget);
     expect(find.text('Documents'), findsWidgets);
     expect(find.text('1 document'), findsOneWidget);
-    expect(find.text('Search by title'), findsOneWidget);
+    expect(find.text('Search title and content'), findsOneWidget);
     expect(find.text('Details'), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
     expect(find.byTooltip('Filters'), findsOneWidget);

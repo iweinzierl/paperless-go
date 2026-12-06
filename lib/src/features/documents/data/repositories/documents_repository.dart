@@ -166,8 +166,7 @@ class DocumentsRepository {
       pageSize: pageSize,
       ordering: ordering,
       additionalQueryParameters: <String, String>{
-        if (titleFilter.trim().isNotEmpty)
-          'title__icontains': titleFilter.trim(),
+        if (titleFilter.trim().isNotEmpty) 'title_content': titleFilter.trim(),
         if (tagIds.isNotEmpty) 'tags__id__all': tagIds.join(','),
         if (isInInbox != null) 'is_in_inbox': isInInbox.toString(),
         if (correspondentId != null)

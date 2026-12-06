@@ -615,6 +615,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchByTitleHint => 'Nach Titel suchen';
 
   @override
+  String get searchTitleAndContentHint => 'Titel und Inhalt suchen';
+
+  @override
   String get clearSearchTooltip => 'Suche leeren';
 
   @override
