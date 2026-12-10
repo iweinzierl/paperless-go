@@ -2532,9 +2532,10 @@ class _EditMetadataHeroState extends State<_EditMetadataHero> {
     _previewDocumentRef = PdfDocumentRefUri(
       previewUri,
       headers: _headers,
-      key: PdfDocumentRefKey(previewUri.toString(), [
-        _headers['Authorization'],
-      ]),
+      key: PdfDocumentRefKey(
+        previewUri.toString(),
+        widget.repository.buildPreviewCacheKeyParts(),
+      ),
     );
   }
 
@@ -2589,11 +2590,10 @@ class _EditMetadataHeroState extends State<_EditMetadataHero> {
                               fit: StackFit.expand,
                               children: [
                                 _DocumentThumbnailImage(
-                                  imageUri: widget.repository
-                                      .buildDocumentThumbnailUri(
+                                  image: widget.repository
+                                      .buildDocumentThumbnailNetworkImage(
                                         widget.document.id,
                                       ),
-                                  headers: _headers,
                                 ),
                                 DecoratedBox(
                                   decoration: BoxDecoration(
@@ -2706,10 +2706,10 @@ class _EditMetadataHeroState extends State<_EditMetadataHero> {
                     fit: StackFit.expand,
                     children: [
                       _DocumentThumbnailImage(
-                        imageUri: widget.repository.buildDocumentThumbnailUri(
-                          widget.document.id,
-                        ),
-                        headers: _headers,
+                        image: widget.repository
+                            .buildDocumentThumbnailNetworkImage(
+                              widget.document.id,
+                            ),
                       ),
                       DecoratedBox(
                         decoration: BoxDecoration(
@@ -3459,9 +3459,10 @@ class _PreviewCardState extends State<_PreviewCard> {
     _previewDocumentRef = PdfDocumentRefUri(
       previewUri,
       headers: _headers,
-      key: PdfDocumentRefKey(previewUri.toString(), [
-        _headers['Authorization'],
-      ]),
+      key: PdfDocumentRefKey(
+        previewUri.toString(),
+        widget.repository.buildPreviewCacheKeyParts(),
+      ),
     );
   }
 
@@ -5106,10 +5107,9 @@ class _ThumbnailFallbackPanel extends StatelessWidget {
                   (thumbnailImageProvider != null
                       ? Image(image: thumbnailImageProvider!, fit: BoxFit.cover)
                       : _DocumentThumbnailImage(
-                          imageUri: repository.buildDocumentThumbnailUri(
+                          image: repository.buildDocumentThumbnailNetworkImage(
                             document.id,
                           ),
-                          headers: repository.buildAuthenticatedHeaders(),
                         )),
             ),
           ),
@@ -5219,7 +5219,10 @@ class _DocumentFullscreenPreviewPageState
     _previewDocumentRef = PdfDocumentRefUri(
       previewUri,
       headers: headers,
-      key: PdfDocumentRefKey(previewUri.toString(), [headers['Authorization']]),
+      key: PdfDocumentRefKey(
+        previewUri.toString(),
+        repository.buildPreviewCacheKeyParts(),
+      ),
     );
   }
 
@@ -5276,21 +5279,16 @@ class _DocumentFullscreenPreviewPageState
 }
 
 class _DocumentThumbnailImage extends StatelessWidget {
-  const _DocumentThumbnailImage({
-    required this.imageUri,
-    required this.headers,
-  });
+  const _DocumentThumbnailImage({required this.image});
 
-  final Uri imageUri;
-  final Map<String, String> headers;
+  final ImageProvider<Object> image;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Image.network(
-      imageUri.toString(),
-      headers: headers,
+    return Image(
+      image: image,
       fit: BoxFit.cover,
       loadingBuilder: (context, child, loadingProgress) {
         if (loadingProgress == null) {

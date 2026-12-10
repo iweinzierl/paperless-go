@@ -4,9 +4,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:paperless_ngx_app/src/core/data/local/app_temporary_files.dart';
+import 'package:paperless_ngx_app/src/core/network/dio_image.dart';
 import 'package:paperless_ngx_app/src/core/network/dio_provider.dart';
+import 'package:paperless_ngx_app/src/features/auth/domain/models/custom_headers.dart';
 import 'package:paperless_ngx_app/src/features/auth/domain/models/paperless_auth_session.dart';
 import 'package:paperless_ngx_app/src/features/auth/presentation/controllers/auth_session_controller.dart';
+import 'package:paperless_ngx_app/src/features/auth/presentation/providers/custom_headers_provider.dart';
 import 'package:paperless_ngx_app/src/features/documents/data/query/paperless_saved_view_query_parameters.dart';
 import 'package:paperless_ngx_app/src/features/documents/domain/models/paperless_custom_field.dart';
 import 'package:paperless_ngx_app/src/features/documents/domain/models/paperless_document.dart';
@@ -21,6 +24,7 @@ final documentsRepositoryProvider = Provider<DocumentsRepository>((ref) {
     dio: ref.watch(dioProvider),
     session: session,
     temporaryFiles: ref.watch(appTemporaryFilesProvider),
+    customHeaders: ref.watch(customHeadersProvider),
   );
 });
 
@@ -29,13 +33,19 @@ class DocumentsRepository {
     required Dio dio,
     required PaperlessAuthSession session,
     AppTemporaryFiles temporaryFiles = const AppTemporaryFiles(),
+    Map<String, String> customHeaders = const <String, String>{},
   }) : _dio = dio,
        _session = session,
-       _temporaryFiles = temporaryFiles;
+       _temporaryFiles = temporaryFiles,
+       _customHeaders = customHeaders;
 
   final Dio _dio;
   final PaperlessAuthSession _session;
   final AppTemporaryFiles _temporaryFiles;
+
+  // Only needed for requests that don't go through [_dio], which adds the
+  // custom headers itself.
+  final Map<String, String> _customHeaders;
 
   Future<List<PaperlessDocument>> fetchRecentUploads() async {
     final page = await fetchDocuments(ordering: '-added');
@@ -424,9 +434,34 @@ class DocumentsRepository {
     return null;
   }
 
+  /// The thumbnail as an image that is loaded with the app's own HTTP client,
+  /// so that it follows every change of the custom headers and of the client
+  /// certificate at once.
+  ImageProvider<Object> buildDocumentThumbnailNetworkImage(int documentId) {
+    return DioImage(
+      _dio,
+      buildDocumentThumbnailUri(documentId),
+      headers: buildAuthenticatedHeaders(),
+    );
+  }
+
+  /// What a cached preview depends on besides its address: every header that
+  /// is sent, and the HTTP client, which changes with the client certificate.
+  List<Object?> buildPreviewCacheKeyParts() {
+    final headers = buildAuthenticatedHeaders();
+    final names = headers.keys.toList()..sort();
+
+    return <Object?>[for (final name in names) '$name: ${headers[name]}', _dio];
+  }
+
   Map<String, String> buildAuthenticatedHeaders() {
     final token = _requireAuthToken();
-    return <String, String>{'Authorization': 'Token $token'};
+    final headers = <String, String>{'Authorization': 'Token $token'};
+    if (!allowsCustomHeaders(Uri.parse(_session.serverUrl))) {
+      return headers;
+    }
+
+    return withCustomHeaders(headers, _customHeaders);
   }
 
   Future<String> _downloadFileToTemporaryDirectory({
