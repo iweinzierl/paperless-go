@@ -246,6 +246,7 @@
   "documentsTitle": "Documents",
   "refreshDocumentsTooltip": "Refresh documents",
   "searchByTitleHint": "Search by title",
+  "searchTitleAndContentHint": "Search title and content",
   "clearSearchTooltip": "Clear search",
   "filtersTooltip": "Filters",
   "connectedToServer": "Connected to {serverUrl}",

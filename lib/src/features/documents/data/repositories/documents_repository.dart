@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:paperless_ngx_app/src/core/data/local/app_temporary_files.dart';
 import 'package:paperless_ngx_app/src/core/network/dio_provider.dart';
 import 'package:paperless_ngx_app/src/features/auth/domain/models/custom_headers.dart';
 import 'package:paperless_ngx_app/src/features/auth/domain/models/paperless_auth_session.dart';
@@ -22,6 +22,7 @@ final documentsRepositoryProvider = Provider<DocumentsRepository>((ref) {
   return DocumentsRepository(
     dio: ref.watch(dioProvider),
     session: session,
+    temporaryFiles: ref.watch(appTemporaryFilesProvider),
     customHeaders: ref.watch(customHeadersProvider),
   );
 });
@@ -30,13 +31,16 @@ class DocumentsRepository {
   const DocumentsRepository({
     required Dio dio,
     required PaperlessAuthSession session,
+    AppTemporaryFiles temporaryFiles = const AppTemporaryFiles(),
     Map<String, String> customHeaders = const <String, String>{},
   }) : _dio = dio,
        _session = session,
+       _temporaryFiles = temporaryFiles,
        _customHeaders = customHeaders;
 
   final Dio _dio;
   final PaperlessAuthSession _session;
+  final AppTemporaryFiles _temporaryFiles;
 
   // Only needed for requests that don't go through [_dio], which adds the
   // custom headers itself.
@@ -171,8 +175,7 @@ class DocumentsRepository {
       pageSize: pageSize,
       ordering: ordering,
       additionalQueryParameters: <String, String>{
-        if (titleFilter.trim().isNotEmpty)
-          'title__icontains': titleFilter.trim(),
+        if (titleFilter.trim().isNotEmpty) 'title_content': titleFilter.trim(),
         if (tagIds.isNotEmpty) 'tags__id__all': tagIds.join(','),
         if (isInInbox != null) 'is_in_inbox': isInInbox.toString(),
         if (correspondentId != null)
@@ -465,7 +468,7 @@ class DocumentsRepository {
       );
     }
 
-    final directory = await getTemporaryDirectory();
+    final directory = await _temporaryFiles.directory();
     final fileName = _fileNameFromResponse(response, document);
     final file = File('${directory.path}/$fileName');
 
@@ -607,38 +610,10 @@ class DocumentsRepository {
     Response<List<int>> response,
     PaperlessDocument document,
   ) {
-    final contentDisposition = response.headers.value('content-disposition');
-    final encodedFileName = RegExp(
-      r"filename\*=UTF-8''([^;]+)",
-      caseSensitive: false,
-    ).firstMatch(contentDisposition ?? '');
-    if (encodedFileName != null) {
-      return Uri.decodeComponent(encodedFileName.group(1)!);
-    }
-
-    final plainFileName = RegExp(
-      r'filename="?([^";]+)"?',
-      caseSensitive: false,
-    ).firstMatch(contentDisposition ?? '');
-    if (plainFileName != null) {
-      return plainFileName.group(1)!;
-    }
-
-    final sanitizedBaseName = document.preferredFileName
-        .replaceAll(RegExp(r'[\\/:*?"<>|]'), '_')
-        .trim();
-    if (sanitizedBaseName.contains('.')) {
-      return sanitizedBaseName;
-    }
-
-    final extension = switch (document.mimeType) {
-      'application/pdf' => '.pdf',
-      'text/plain' => '.txt',
-      'text/csv' => '.csv',
-      _ => '',
-    };
-
-    return '$sanitizedBaseName$extension';
+    return downloadFileName(
+      contentDisposition: response.headers.value('content-disposition'),
+      document: document,
+    );
   }
 
   DocumentsFailure _uploadFailureFromDio(DioException error) {
@@ -670,6 +645,82 @@ class DocumentsRepository {
   String _fileNameFromPath(String filePath) {
     return Uri.file(filePath).pathSegments.last;
   }
+}
+
+/// The name to save a downloaded document under: the one the server sends in
+/// the `Content-Disposition` header, or else one made from the document.
+///
+/// The result is always a plain file name. The header comes from the server,
+/// so a name like `../../file` must not lead out of the download directory.
+String downloadFileName({
+  required String? contentDisposition,
+  required PaperlessDocument document,
+}) {
+  final encodedFileName = RegExp(
+    r"filename\*=UTF-8''([^;]+)",
+    caseSensitive: false,
+  ).firstMatch(contentDisposition ?? '');
+  if (encodedFileName != null) {
+    final fileName = _plainFileName(_tryDecode(encodedFileName.group(1)!));
+    if (fileName != null) {
+      return fileName;
+    }
+  }
+
+  final plainFileName = RegExp(
+    r'filename="?([^";]+)"?',
+    caseSensitive: false,
+  ).firstMatch(contentDisposition ?? '');
+  if (plainFileName != null) {
+    final fileName = _plainFileName(plainFileName.group(1));
+    if (fileName != null) {
+      return fileName;
+    }
+  }
+
+  final baseName =
+      _plainFileName(
+        document.preferredFileName.replaceAll(RegExp(r'[\\/]'), '_'),
+      ) ??
+      'document-${document.id}';
+  if (baseName.contains('.')) {
+    return baseName;
+  }
+
+  final extension = switch (document.mimeType) {
+    'application/pdf' => '.pdf',
+    'text/plain' => '.txt',
+    'text/csv' => '.csv',
+    _ => '',
+  };
+
+  return '$baseName$extension';
+}
+
+String? _tryDecode(String encoded) {
+  try {
+    return Uri.decodeComponent(encoded);
+  } on ArgumentError {
+    return null;
+  }
+}
+
+/// Keeps only the last path segment and replaces characters that file systems
+/// reject. Returns null when no usable name is left.
+String? _plainFileName(String? fileName) {
+  if (fileName == null) {
+    return null;
+  }
+
+  final lastSegment = fileName.split(RegExp(r'[\\/]')).last;
+  final sanitized = lastSegment
+      .replaceAll(RegExp(r'[\x00-\x1F:*?"<>|]'), '_')
+      .trim();
+  if (sanitized.isEmpty || sanitized == '.' || sanitized == '..') {
+    return null;
+  }
+
+  return sanitized;
 }
 
 class DocumentsFailure implements Exception {

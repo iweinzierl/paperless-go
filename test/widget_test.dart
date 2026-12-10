@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -373,8 +374,8 @@ void main() {
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'jane.doe');
     await tester.enterText(find.byType(TextFormField).at(2), 'secret');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Login'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Login'));
+    await tester.ensureVisible(_loginButton());
+    await tester.tap(_loginButton());
     await tester.pump();
     await tester.pumpAndSettle();
 
@@ -415,8 +416,8 @@ void main() {
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'jane.doe');
     await tester.enterText(find.byType(TextFormField).at(2), 'secret');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Login'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Login'));
+    await tester.ensureVisible(_loginButton());
+    await tester.tap(_loginButton());
     await tester.pump();
     await tester.pumpAndSettle();
 
@@ -446,8 +447,8 @@ void main() {
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'jane.doe');
     await tester.enterText(find.byType(TextFormField).at(2), 'secret');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Login'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Login'));
+    await tester.ensureVisible(_loginButton());
+    await tester.tap(_loginButton());
     await tester.pump();
     await tester.pumpAndSettle();
 
@@ -540,7 +541,7 @@ void main() {
     expect(find.byTooltip('Show menu'), findsOneWidget);
     expect(find.byType(RefreshIndicator), findsOneWidget);
     expect(find.text('Updated just now'), findsOneWidget);
-    expect(find.text('Search by title'), findsOneWidget);
+    expect(find.text('Search title and content'), findsOneWidget);
     expect(find.text('Quarterly tax summary.pdf'), findsWidgets);
   });
 
@@ -868,7 +869,7 @@ void main() {
     expect(find.text('Updated just now'), findsOneWidget);
     expect(find.text('Documents'), findsWidgets);
     expect(find.text('1 document'), findsOneWidget);
-    expect(find.text('Search by title'), findsOneWidget);
+    expect(find.text('Search title and content'), findsOneWidget);
     expect(find.text('Details'), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
     expect(find.byTooltip('Filters'), findsOneWidget);
@@ -1249,8 +1250,8 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'jane.doe');
     await tester.enterText(find.byType(TextFormField).at(2), 'secret');
     await tester.enterText(find.byType(TextFormField).at(3), '123456');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Login'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Login'));
+    await tester.ensureVisible(_loginButton());
+    await tester.tap(_loginButton());
     await tester.pumpAndSettle();
 
     expect(authRepository.receivedCode, '123456');
@@ -1660,4 +1661,15 @@ class _DelayedFakeDocumentsRepository extends _FakeDocumentsRepository {
       _createCorrespondentCompleter.complete();
     }
   }
+}
+
+/// The login button, and not just any text that says "Login".
+///
+/// `FilledButton.icon` builds a subclass of [FilledButton] on some Flutter
+/// versions, which `find.widgetWithText(FilledButton, ...)` doesn't find.
+Finder _loginButton() {
+  return find.ancestor(
+    of: find.text('Login'),
+    matching: find.bySubtype<FilledButton>(),
+  );
 }

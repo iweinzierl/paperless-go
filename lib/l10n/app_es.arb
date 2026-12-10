@@ -204,6 +204,7 @@
   "documentsTitle": "Documentos",
   "refreshDocumentsTooltip": "Actualizar documentos",
   "searchByTitleHint": "Buscar por título",
+  "searchTitleAndContentHint": "Buscar título y contenido",
   "clearSearchTooltip": "Limpiar búsqueda",
   "filtersTooltip": "Filtros",
   "connectedToServer": "Conectado a {serverUrl}",

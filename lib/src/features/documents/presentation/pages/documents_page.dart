@@ -1,5 +1,6 @@
 import 'dart:async';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:paperless_ngx_app/src/core/data/local/sync_status_preferences.dart';
@@ -181,7 +182,10 @@ class _DocumentsPageState extends ConsumerState<DocumentsPage> {
                         textInputAction: TextInputAction.search,
                         onSubmitted: _submitSearch,
                         decoration: InputDecoration(
-                          hintText: l10n.searchByTitleHint,
+                          hintText: l10n.searchTitleAndContentHint,
+                          hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: query.isNotEmpty
                               ? IconButton(

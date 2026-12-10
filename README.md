@@ -29,7 +29,7 @@ Paperless Go provides dedicated views for recent items, review items, and the ma
 
 ### Search, filters, and sorting
 
-The document library supports text search, sorting, and server-backed filters. You can narrow results using paperless metadata such as tags, correspondents, and document types.
+The document library supports search across document titles and content (OCR text), sorting, and server-backed filters. You can narrow results using paperless metadata such as tags, correspondents, and document types.
 
 ### Document actions
 
@@ -38,6 +38,8 @@ The app supports opening documents, viewing details, and running supported follo
 ### Scanning and upload
 
 Paper documents can be scanned directly in the app, converted into a PDF on-device, and uploaded to the connected paperless-ngx server.
+
+Temporary copies of downloaded and scanned documents are kept in an app-specific temporary folder and deleted automatically after upload, on sign-out and on app start.
 
 ### Settings and personalization
 
