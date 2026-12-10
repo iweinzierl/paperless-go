@@ -133,6 +133,10 @@ class LoginController extends Notifier<LoginFormState> {
       return;
     }
 
+    // What the running app uses now, to go back to when the login fails.
+    final previousCertificate = ref.read(clientCertificateProvider);
+    final previousHeaders = ref.read(customHeadersProvider);
+
     // Checked here and not on every rebuild: it parses the whole file.
     final clientCertificate = nextState.clientCertificate;
     if (!applyClientCertificate(clientCertificate)) {
@@ -187,6 +191,13 @@ class LoginController extends Notifier<LoginFormState> {
         );
       },
       error: (error, stackTrace) {
+        // Nothing was saved, so the running app must not keep using the new
+        // certificate and headers either.
+        applyClientCertificate(previousCertificate);
+        ref.read(clientCertificateProvider.notifier).state =
+            previousCertificate;
+        ref.read(customHeadersProvider.notifier).state = previousHeaders;
+
         state = state.copyWith(
           loginStatus: AsyncError<void>(error, stackTrace),
         );

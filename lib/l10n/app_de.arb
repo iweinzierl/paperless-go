@@ -67,6 +67,7 @@
   "authWrongPageInsteadOfApi": "Die Anfrage hat statt der API die falsche paperless-Seite erreicht. Prüfe die Basis-URL, besonders wenn der Server unter einem Unterpfad gehostet wird.",
   "authAuthenticationFailed": "Authentifizierung fehlgeschlagen. Prüfe URL, Benutzername und Passwort.",
   "authServerRejectedLogin": "Der Server hat die Anmeldung abgelehnt. Prüfe die Basis-URL, besonders wenn paperless-ngx unter einem Unterpfad gehostet wird.",
+  "authServerRedirected": "Der Server hat die Anfrage umgeleitet. Prüfe die eigenen Header oder das Client-Zertifikat.",
   "authUnableToReachServer": "Der paperless-ngx-Server ist nicht erreichbar.",
   "authInvalidServerUrl": "Gib eine gültige Server-URL inklusive http:// oder https:// ein.",
   "settingsTitle": "Einstellungen",

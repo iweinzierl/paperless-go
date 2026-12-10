@@ -230,6 +230,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il server ha rifiutato la richiesta di accesso. Controlla l\'URL di base, soprattutto se paperless-ngx è ospitato sotto un sottopercorso.';
 
   @override
+  String get authServerRedirected =>
+      'Il server ha reindirizzato la richiesta. Controlla gli header personalizzati o il certificato client.';
+
+  @override
   String get authUnableToReachServer =>
       'Impossibile raggiungere il server paperless-ngx.';
 

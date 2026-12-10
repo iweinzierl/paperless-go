@@ -25,6 +25,8 @@ String localizeAuthFailure(
       return l10n.authAuthenticationFailed;
     case AuthFailureCode.serverRejectedLogin:
       return l10n.authServerRejectedLogin;
+    case AuthFailureCode.serverRedirected:
+      return l10n.authServerRedirected;
     case AuthFailureCode.unableToReachServer:
       return l10n.authUnableToReachServer;
     case AuthFailureCode.generic:

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
+import 'package:paperless_ngx_app/src/core/network/dio_image.dart';
 import 'package:paperless_ngx_app/src/core/network/dio_provider.dart';
 import 'package:paperless_ngx_app/src/core/providers/shared_preferences_provider.dart';
 import 'package:paperless_ngx_app/src/features/auth/data/local/auth_token_storage.dart';
@@ -116,19 +117,10 @@ void main() {
       final repository = container.read(documentsRepositoryProvider);
       expect(await repository.fetchSavedViews(), isEmpty);
 
-      // Thumbnails and PDF previews are not loaded through Dio; they get their
-      // headers from the repository.
-      final client = HttpClient();
-      addTearDown(client.close);
-      final thumbnailRequest = await client.getUrl(
-        repository.buildDocumentThumbnailUri(7),
-      );
-      repository.buildAuthenticatedHeaders().forEach(
-        thumbnailRequest.headers.set,
-      );
-      final thumbnailResponse = await thumbnailRequest.close();
-      await thumbnailResponse.drain<void>();
-      expect(thumbnailResponse.statusCode, HttpStatus.ok);
+      // Thumbnails are loaded as images with the same client and headers.
+      final thumbnail =
+          repository.buildDocumentThumbnailNetworkImage(7) as DioImage;
+      expect(await thumbnail.fetchBytes(), <int>[1, 2, 3]);
 
       expect(proxyLog, <String>[
         'allowed POST /api/token/',
@@ -277,6 +269,58 @@ void main() {
   );
 
   testWithCertificates(
+    'goes back to the saved headers after a failed login',
+    () => certificates,
+    () async {
+      final container = await createContainer();
+      await signIn(container, customHeaders: customHeadersText);
+      await container.read(authSessionProvider.notifier).signOut();
+      final savedHeaders = container.read(customHeadersProvider);
+      proxyLog.clear();
+
+      await signIn(container, customHeaders: 'CF-Access-Client-Id: wrong');
+
+      expect(
+        container.read(loginControllerProvider).loginStatus.hasError,
+        isTrue,
+      );
+      expect(proxyLog, <String>['blocked POST /api/token/']);
+
+      // The running app uses what is saved again, not the rejected headers.
+      expect(savedHeaders, hasLength(2));
+      expect(container.read(customHeadersProvider), savedHeaders);
+      expect(
+        container.read(connectionSecretsStorageProvider).customHeaders,
+        savedHeaders,
+      );
+    },
+  );
+
+  testWithCertificates(
+    'tells a redirect by the proxy apart from other failures',
+    () => certificates,
+    () async {
+      final container = await createContainer();
+      await signIn(container, customHeaders: customHeadersText);
+      await container.read(authSessionProvider.notifier).signOut();
+
+      // The fake proxy redirects every request below /redirecting/.
+      final controller = container.read(loginControllerProvider.notifier);
+      controller.updateServerUrl('$serverUrl/redirecting');
+      await controller.submit();
+
+      expect(
+        container.read(loginControllerProvider).loginStatus.error,
+        isA<AuthFailure>().having(
+          (failure) => failure.code,
+          'code',
+          AuthFailureCode.serverRedirected,
+        ),
+      );
+    },
+  );
+
+  testWithCertificates(
     'does not follow a redirect that would carry the headers on',
     () => certificates,
     () async {
@@ -377,6 +421,10 @@ Future<void> _handle(HttpRequest request, List<String> proxyLog) async {
         HttpHeaders.locationHeader,
         request.uri.queryParameters['to']!,
       );
+  } else if (path.startsWith('/redirecting/')) {
+    response
+      ..statusCode = HttpStatus.found
+      ..headers.set(HttpHeaders.locationHeader, '/login');
   } else if (path == '/api/token/' && request.method == 'POST') {
     sendJson(HttpStatus.ok, <String, Object>{'token': 'token-123'});
   } else if (request.headers.value('Authorization') != 'Token token-123') {

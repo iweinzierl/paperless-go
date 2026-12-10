@@ -2,9 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paperless_ngx_app/src/core/network/dio_image.dart';
 import 'package:paperless_ngx_app/src/core/providers/shared_preferences_provider.dart';
 import 'package:paperless_ngx_app/src/features/auth/data/local/auth_token_storage.dart';
 import 'package:paperless_ngx_app/src/features/auth/data/local/connection_secrets_storage.dart';
@@ -335,19 +337,10 @@ void main() {
         final repository = container.read(documentsRepositoryProvider);
         expect(await repository.fetchSavedViews(), isEmpty);
 
-        // Thumbnails and PDF previews are loaded by HTTP clients the app
-        // doesn't create itself; they have to present the certificate too.
-        final client = HttpClient();
-        addTearDown(client.close);
-        final thumbnailRequest = await client.getUrl(
-          repository.buildDocumentThumbnailUri(7),
-        );
-        repository.buildAuthenticatedHeaders().forEach(
-          thumbnailRequest.headers.set,
-        );
-        final thumbnailResponse = await thumbnailRequest.close();
-        await thumbnailResponse.drain<void>();
-        expect(thumbnailResponse.statusCode, HttpStatus.ok);
+        // Thumbnails are loaded as images with the same client.
+        final thumbnail =
+            repository.buildDocumentThumbnailNetworkImage(7) as DioImage;
+        expect(await thumbnail.fetchBytes(), <int>[1, 2, 3]);
 
         expect(proxyLog, <String>[
           'allowed POST /api/token/',
@@ -424,6 +417,38 @@ void main() {
     );
 
     testWithCertificates(
+      'stops presenting a new certificate after a failed login',
+      () => certificates,
+      () async {
+        final container = await createContainer();
+        final controller = container.read(loginControllerProvider.notifier);
+        // Nothing listens on this port, so the login fails.
+        controller.updateServerUrl('https://127.0.0.1:1');
+        controller.updateUsername('jane.doe');
+        controller.updatePassword('secret');
+        await controller.pickClientCertificate();
+        controller.updateClientCertificatePassword(password);
+        await controller.submit();
+
+        expect(
+          container.read(loginControllerProvider).loginStatus.hasError,
+          isTrue,
+        );
+        expect(container.read(clientCertificateProvider), isNull);
+
+        // A new HTTP client of the app doesn't present the certificate.
+        final client = HttpClient();
+        addTearDown(client.close);
+        final request = await client.getUrl(
+          Uri.parse('$serverUrl/api/profile/'),
+        );
+        final response = await request.close();
+        await response.drain<void>();
+        expect(proxyLog, <String>['blocked GET /api/profile/']);
+      },
+    );
+
+    testWithCertificates(
       'still presents the saved certificate after a restart',
       () => certificates,
       () async {
@@ -463,6 +488,17 @@ void main() {
           ),
           isNull,
         );
+
+        // Thumbnails stop presenting it at once too, without a restart.
+        final thumbnail =
+            container
+                    .read(documentsRepositoryProvider)
+                    .buildDocumentThumbnailNetworkImage(7)
+                as DioImage;
+        proxyLog.clear();
+        await expectLater(thumbnail.fetchBytes(), throwsA(isA<DioException>()));
+        expect(proxyLog, <String>['blocked GET /api/documents/7/thumb/']);
+        proxyLog.clear();
         await container.read(loginControllerProvider.notifier).submit();
 
         expect(proxyLog, <String>['blocked POST /api/token/']);

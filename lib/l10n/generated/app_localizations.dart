@@ -500,6 +500,12 @@ abstract class AppLocalizations {
   /// **'The server rejected the login request. Check the base URL, especially if paperless-ngx is hosted below a subpath.'**
   String get authServerRejectedLogin;
 
+  /// No description provided for @authServerRedirected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server redirected the request. Check the custom headers or the client certificate.'**
+  String get authServerRedirected;
+
   /// No description provided for @authUnableToReachServer.
   ///
   /// In en, this message translates to:

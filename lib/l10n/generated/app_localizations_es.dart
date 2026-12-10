@@ -232,6 +232,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El servidor rechazó la solicitud de inicio de sesión. Revisa la URL base, especialmente si paperless-ngx está alojado bajo una subruta.';
 
   @override
+  String get authServerRedirected =>
+      'El servidor redirigió la solicitud. Revisa las cabeceras personalizadas o el certificado de cliente.';
+
+  @override
   String get authUnableToReachServer =>
       'No se puede acceder al servidor de paperless-ngx.';
 

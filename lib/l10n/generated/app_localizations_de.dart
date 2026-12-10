@@ -229,6 +229,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Server hat die Anmeldung abgelehnt. Prüfe die Basis-URL, besonders wenn paperless-ngx unter einem Unterpfad gehostet wird.';
 
   @override
+  String get authServerRedirected =>
+      'Der Server hat die Anfrage umgeleitet. Prüfe die eigenen Header oder das Client-Zertifikat.';
+
+  @override
   String get authUnableToReachServer =>
       'Der paperless-ngx-Server ist nicht erreichbar.';
 

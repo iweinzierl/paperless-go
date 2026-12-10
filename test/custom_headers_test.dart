@@ -153,6 +153,56 @@ void main() {
     });
   });
 
+  group('DocumentsRepository.buildPreviewCacheKeyParts', () {
+    DocumentsRepository repository(Dio dio, Map<String, String> customHeaders) {
+      return DocumentsRepository(
+        dio: dio,
+        session: const PaperlessAuthSession(
+          serverUrl: 'https://example.com/',
+          username: 'jane',
+          password: 'secret',
+          authToken: 'token-123',
+        ),
+        customHeaders: customHeaders,
+      );
+    }
+
+    test('change with every header and with the HTTP client', () {
+      final dio = Dio();
+      final parts = repository(
+        dio,
+        serviceTokenHeaders,
+      ).buildPreviewCacheKeyParts();
+
+      expect(
+        repository(
+          dio,
+          Map<String, String>.of(serviceTokenHeaders),
+        ).buildPreviewCacheKeyParts(),
+        parts,
+      );
+
+      // Not only the Authorization header counts ...
+      expect(
+        repository(dio, const <String, String>{
+          'CF-Access-Client-Id': 'client-id.access',
+          'CF-Access-Client-Secret': 'other-secret',
+        }).buildPreviewCacheKeyParts(),
+        isNot(parts),
+      );
+      expect(
+        repository(dio, const <String, String>{}).buildPreviewCacheKeyParts(),
+        isNot(parts),
+      );
+
+      // ... and a new client stands for a new TLS client certificate.
+      expect(
+        repository(Dio(), serviceTokenHeaders).buildPreviewCacheKeyParts(),
+        isNot(parts),
+      );
+    });
+  });
+
   group('ConnectionSecretsStorage custom headers', () {
     const secureStorage = FlutterSecureStorage();
 

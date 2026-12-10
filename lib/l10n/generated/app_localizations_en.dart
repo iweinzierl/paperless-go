@@ -227,6 +227,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server rejected the login request. Check the base URL, especially if paperless-ngx is hosted below a subpath.';
 
   @override
+  String get authServerRedirected =>
+      'The server redirected the request. Check the custom headers or the client certificate.';
+
+  @override
   String get authUnableToReachServer =>
       'Unable to reach the paperless-ngx server.';
 

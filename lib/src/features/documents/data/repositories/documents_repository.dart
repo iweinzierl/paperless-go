@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:paperless_ngx_app/src/core/data/local/app_temporary_files.dart';
+import 'package:paperless_ngx_app/src/core/network/dio_image.dart';
 import 'package:paperless_ngx_app/src/core/network/dio_provider.dart';
 import 'package:paperless_ngx_app/src/features/auth/domain/models/custom_headers.dart';
 import 'package:paperless_ngx_app/src/features/auth/domain/models/paperless_auth_session.dart';
@@ -431,6 +432,26 @@ class DocumentsRepository {
 
   Widget? buildDocumentThumbnailWidget(PaperlessDocument document) {
     return null;
+  }
+
+  /// The thumbnail as an image that is loaded with the app's own HTTP client,
+  /// so that it follows every change of the custom headers and of the client
+  /// certificate at once.
+  ImageProvider<Object> buildDocumentThumbnailNetworkImage(int documentId) {
+    return DioImage(
+      _dio,
+      buildDocumentThumbnailUri(documentId),
+      headers: buildAuthenticatedHeaders(),
+    );
+  }
+
+  /// What a cached preview depends on besides its address: every header that
+  /// is sent, and the HTTP client, which changes with the client certificate.
+  List<Object?> buildPreviewCacheKeyParts() {
+    final headers = buildAuthenticatedHeaders();
+    final names = headers.keys.toList()..sort();
+
+    return <Object?>[for (final name in names) '$name: ${headers[name]}', _dio];
   }
 
   Map<String, String> buildAuthenticatedHeaders() {

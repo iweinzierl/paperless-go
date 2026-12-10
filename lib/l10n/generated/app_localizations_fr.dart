@@ -231,6 +231,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le serveur a refusé la demande de connexion. Vérifiez l\'URL de base, surtout si paperless-ngx est hébergé sous un sous-chemin.';
 
   @override
+  String get authServerRedirected =>
+      'Le serveur a redirigé la requête. Vérifiez les en-têtes personnalisés ou le certificat client.';
+
+  @override
   String get authUnableToReachServer =>
       'Impossible d\'atteindre le serveur paperless-ngx.';
 
