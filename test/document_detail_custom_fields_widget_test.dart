@@ -86,6 +86,9 @@ void main() {
           documentTypeOptionsProvider.overrideWith(
             (ref) async => const <PaperlessFilterOption>[],
           ),
+          storagePathOptionsProvider.overrideWith(
+            (ref) async => const <PaperlessFilterOption>[],
+          ),
         ],
         child: MaterialApp(
           locale: const Locale('de'),
@@ -213,6 +216,11 @@ class _CapturingDocumentsRepository extends DocumentsRepository {
 
   @override
   Future<List<PaperlessFilterOption>> fetchDocumentTypeOptions() async {
+    return const <PaperlessFilterOption>[];
+  }
+
+  @override
+  Future<List<PaperlessFilterOption>> fetchStoragePathOptions() async {
     return const <PaperlessFilterOption>[];
   }
 

@@ -1177,6 +1177,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storagePathLabel => 'Percorso di archiviazione';
 
   @override
+  String get noStoragePathOption => 'Nessun percorso di archiviazione';
+
+  @override
+  String get couldNotLoadStoragePaths =>
+      'Impossibile caricare i percorsi di archiviazione.';
+
+  @override
+  String get selectStoragePathDialogTitle =>
+      'Seleziona percorso di archiviazione';
+
+  @override
+  String get searchStoragePathsHint => 'Cerca percorsi di archiviazione';
+
+  @override
+  String get noStoragePathsMatchSearch =>
+      'Nessun percorso di archiviazione corrisponde alla ricerca corrente.';
+
+  @override
   String batchEditTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

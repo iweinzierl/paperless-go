@@ -1179,6 +1179,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storagePathLabel => 'Ablagepfad';
 
   @override
+  String get noStoragePathOption => 'Kein Ablagepfad';
+
+  @override
+  String get couldNotLoadStoragePaths =>
+      'Ablagepfade konnten nicht geladen werden.';
+
+  @override
+  String get selectStoragePathDialogTitle => 'Ablagepfad auswählen';
+
+  @override
+  String get searchStoragePathsHint => 'Ablagepfade suchen';
+
+  @override
+  String get noStoragePathsMatchSearch =>
+      'Keine Ablagepfade entsprechen der aktuellen Suche.';
+
+  @override
   String batchEditTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

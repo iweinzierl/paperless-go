@@ -321,6 +321,7 @@ class _DocumentDetailBodyState extends ConsumerState<_DocumentDetailBody> {
         : _selectedPage;
     final correspondentOptions = ref.watch(correspondentOptionsProvider);
     final documentTypeOptions = ref.watch(documentTypeOptionsProvider);
+    final storagePathOptions = ref.watch(storagePathOptionsProvider);
     final tagOptions = ref.watch(tagOptionsProvider);
     final customFieldDefinitions = document.customFields.isEmpty
         ? const AsyncValue<List<PaperlessCustomField>>.data(
@@ -476,6 +477,14 @@ class _DocumentDetailBodyState extends ConsumerState<_DocumentDetailBody> {
                                   fallbackValue: document.documentTypeId
                                       ?.toString(),
                                 ),
+                                _ResolvedOptionRow(
+                                  label: l10n.storagePathLabel,
+                                  optionId: document.storagePathId,
+                                  options: storagePathOptions,
+                                  fallbackValue: document.storagePathId
+                                      ?.toString(),
+                                  emptyValue: l10n.noStoragePathOption,
+                                ),
                                 _ResolvedCustomFieldsRows(
                                   document: document,
                                   definitions: customFieldDefinitions,
@@ -535,6 +544,13 @@ class _DocumentDetailBodyState extends ConsumerState<_DocumentDetailBody> {
                             optionId: document.documentTypeId,
                             options: documentTypeOptions,
                             fallbackValue: document.documentTypeId?.toString(),
+                          ),
+                          _ResolvedOptionRow(
+                            label: l10n.storagePathLabel,
+                            optionId: document.storagePathId,
+                            options: storagePathOptions,
+                            fallbackValue: document.storagePathId?.toString(),
+                            emptyValue: l10n.noStoragePathOption,
                           ),
                           _ResolvedTagsRow(
                             document: document,
@@ -729,6 +745,7 @@ class _EditDocumentMetadataPageState
   Map<int, String> _customFieldErrors = <int, String>{};
   late int? _selectedCorrespondentId;
   late int? _selectedDocumentTypeId;
+  late int? _selectedStoragePathId;
   late Set<int> _selectedTagIds;
   int _selectedPreviewPage = 1;
   _ScreenshotPreviewState _previewState = _ScreenshotPreviewState.loading;
@@ -751,6 +768,7 @@ class _EditDocumentMetadataPageState
     );
     _selectedCorrespondentId = widget.document.correspondentId;
     _selectedDocumentTypeId = widget.document.documentTypeId;
+    _selectedStoragePathId = widget.document.storagePathId;
     _selectedTagIds = widget.document.tags.toSet();
     _selectedCustomFieldValues = <int, Object?>{
       for (final customField in widget.document.customFields)
@@ -813,6 +831,7 @@ class _EditDocumentMetadataPageState
     final repository = ref.watch(documentsRepositoryProvider);
     final correspondents = ref.watch(correspondentOptionsProvider);
     final documentTypes = ref.watch(documentTypeOptionsProvider);
+    final storagePaths = ref.watch(storagePathOptionsProvider);
     final tags = ref.watch(tagOptionsProvider);
     final customFieldDefinitions = ref.watch(customFieldDefinitionsProvider);
     final selectedCorrespondentLabel = correspondents.maybeWhen(
@@ -831,6 +850,14 @@ class _EditDocumentMetadataPageState
           ?.name,
       orElse: () =>
           _selectedDocumentTypeId == null ? null : '#$_selectedDocumentTypeId',
+    );
+    final selectedStoragePathLabel = storagePaths.maybeWhen(
+      data: (items) => items
+          .where((item) => item.id == _selectedStoragePathId)
+          .firstOrNull
+          ?.name,
+      orElse: () =>
+          _selectedStoragePathId == null ? null : '#$_selectedStoragePathId',
     );
     final selectedTagLabels = <int, String>{
       for (final tagId in _selectedTagIds) tagId: '#$tagId',
@@ -887,10 +914,12 @@ class _EditDocumentMetadataPageState
                       repository,
                       correspondents,
                       documentTypes,
+                      storagePaths,
                       tags,
                       customFieldDefinitions,
                       selectedCorrespondentLabel,
                       selectedDocumentTypeLabel,
+                      selectedStoragePathLabel,
                       selectedTags,
                       heroBadges,
                     )
@@ -901,10 +930,12 @@ class _EditDocumentMetadataPageState
                       repository,
                       correspondents,
                       documentTypes,
+                      storagePaths,
                       tags,
                       customFieldDefinitions,
                       selectedCorrespondentLabel,
                       selectedDocumentTypeLabel,
+                      selectedStoragePathLabel,
                       selectedTags,
                       heroBadges,
                     ),
@@ -932,10 +963,12 @@ class _EditDocumentMetadataPageState
     DocumentsRepository repository,
     AsyncValue<List<PaperlessFilterOption>> correspondents,
     AsyncValue<List<PaperlessFilterOption>> documentTypes,
+    AsyncValue<List<PaperlessFilterOption>> storagePaths,
     AsyncValue<List<PaperlessFilterOption>> tags,
     AsyncValue<List<PaperlessCustomField>> customFieldDefinitions,
     String? selectedCorrespondentLabel,
     String? selectedDocumentTypeLabel,
+    String? selectedStoragePathLabel,
     List<MapEntry<int, String>> selectedTags,
     List<String> heroBadges,
   ) {
@@ -957,6 +990,12 @@ class _EditDocumentMetadataPageState
               l10n,
               documentTypes,
               selectedDocumentTypeLabel,
+            ),
+            const SizedBox(height: 16),
+            _buildCompactStoragePathField(
+              l10n,
+              storagePaths,
+              selectedStoragePathLabel,
             ),
             const SizedBox(height: 16),
             _buildCompactTagsField(context, theme, l10n, tags, selectedTags),
@@ -1005,10 +1044,12 @@ class _EditDocumentMetadataPageState
     DocumentsRepository repository,
     AsyncValue<List<PaperlessFilterOption>> correspondents,
     AsyncValue<List<PaperlessFilterOption>> documentTypes,
+    AsyncValue<List<PaperlessFilterOption>> storagePaths,
     AsyncValue<List<PaperlessFilterOption>> tags,
     AsyncValue<List<PaperlessCustomField>> customFieldDefinitions,
     String? selectedCorrespondentLabel,
     String? selectedDocumentTypeLabel,
+    String? selectedStoragePathLabel,
     List<MapEntry<int, String>> selectedTags,
     List<String> heroBadges,
   ) {
@@ -1050,6 +1091,12 @@ class _EditDocumentMetadataPageState
                                   l10n,
                                   documentTypes,
                                   selectedDocumentTypeLabel,
+                                ),
+                                const SizedBox(height: 16),
+                                _buildWideStoragePathField(
+                                  l10n,
+                                  storagePaths,
+                                  selectedStoragePathLabel,
                                 ),
                                 const SizedBox(height: 16),
                                 _buildWideTagsField(
@@ -1228,6 +1275,31 @@ class _EditDocumentMetadataPageState
     );
   }
 
+  Widget _buildCompactStoragePathField(
+    AppLocalizations l10n,
+    AsyncValue<List<PaperlessFilterOption>> storagePaths,
+    String? selectedStoragePathLabel,
+  ) {
+    return _EditFieldSection(
+      label: l10n.storagePathLabel,
+      child: storagePaths.when(
+        data: (items) => _EditSelectionField(
+          icon: Icons.folder_outlined,
+          value: selectedStoragePathLabel,
+          placeholder: l10n.noStoragePathOption,
+          actionIcon: Icons.unfold_more,
+          enabled: !_isBusy,
+          onTap: _isBusy ? null : () => _openStoragePathSelection(items),
+        ),
+        error: (error, stackTrace) => _EditInlineStatusCard(
+          message: l10n.couldNotLoadStoragePaths,
+          isError: true,
+        ),
+        loading: () => const _EditLoadingCard(),
+      ),
+    );
+  }
+
   Widget _buildCompactTagsField(
     BuildContext context,
     ThemeData theme,
@@ -1372,6 +1444,31 @@ class _EditDocumentMetadataPageState
         ),
         error: (error, stackTrace) => _EditInlineStatusCard(
           message: l10n.couldNotLoadDocumentTypes,
+          isError: true,
+        ),
+        loading: () => const _EditLoadingCard(),
+      ),
+    );
+  }
+
+  Widget _buildWideStoragePathField(
+    AppLocalizations l10n,
+    AsyncValue<List<PaperlessFilterOption>> storagePaths,
+    String? selectedStoragePathLabel,
+  ) {
+    return _EditFieldSection(
+      label: l10n.storagePathLabel,
+      child: storagePaths.when(
+        data: (items) => _EditSelectionField(
+          icon: Icons.folder_outlined,
+          value: selectedStoragePathLabel,
+          placeholder: l10n.noStoragePathOption,
+          actionIcon: Icons.unfold_more,
+          enabled: !_isBusy,
+          onTap: _isBusy ? null : () => _openStoragePathSelection(items),
+        ),
+        error: (error, stackTrace) => _EditInlineStatusCard(
+          message: l10n.couldNotLoadStoragePaths,
           isError: true,
         ),
         loading: () => const _EditLoadingCard(),
@@ -2235,6 +2332,32 @@ class _EditDocumentMetadataPageState
     });
   }
 
+  Future<void> _openStoragePathSelection(
+    List<PaperlessFilterOption> storagePaths,
+  ) async {
+    final result = await showModalBottomSheet<int?>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (dialogContext) => _SingleOptionSelectionSheet(
+        title: dialogContext.l10n.selectStoragePathDialogTitle,
+        searchHint: dialogContext.l10n.searchStoragePathsHint,
+        emptyOptionLabel: dialogContext.l10n.noStoragePathOption,
+        noResultsMessage: dialogContext.l10n.noStoragePathsMatchSearch,
+        options: storagePaths,
+        selectedId: _selectedStoragePathId,
+      ),
+    );
+
+    if (!mounted || result == _selectedStoragePathId) {
+      return;
+    }
+
+    setState(() {
+      _selectedStoragePathId = result;
+    });
+  }
+
   Future<void> _createCorrespondent() async {
     setState(() {
       _isCreatingCorrespondent = true;
@@ -2430,6 +2553,7 @@ class _EditDocumentMetadataPageState
             created: _createdController.text.trim(),
             correspondentId: _selectedCorrespondentId,
             documentTypeId: _selectedDocumentTypeId,
+            storagePathId: _selectedStoragePathId,
             tagIds: _selectedTagIds.toList(growable: false),
             customFields: customFieldPayload,
           );
@@ -3599,16 +3723,22 @@ class _ResolvedOptionRow extends StatelessWidget {
     required this.optionId,
     required this.options,
     this.fallbackValue,
+    this.emptyValue,
   });
 
   final String label;
   final int? optionId;
   final AsyncValue<List<PaperlessFilterOption>> options;
   final String? fallbackValue;
+  final String? emptyValue;
 
   @override
   Widget build(BuildContext context) {
     if (optionId == null) {
+      final emptyValue = this.emptyValue;
+      if (emptyValue != null) {
+        return _MetadataInfoRow(label: label, value: emptyValue);
+      }
       return const SizedBox.shrink();
     }
 
@@ -3719,8 +3849,8 @@ class _SingleOptionSelectionSheet extends StatefulWidget {
     required this.noResultsMessage,
     required this.options,
     required this.selectedId,
-    required this.createActionLabel,
-    required this.onCreateOption,
+    this.createActionLabel,
+    this.onCreateOption,
   });
 
   final String title;
@@ -3729,8 +3859,8 @@ class _SingleOptionSelectionSheet extends StatefulWidget {
   final String noResultsMessage;
   final List<PaperlessFilterOption> options;
   final int? selectedId;
-  final String createActionLabel;
-  final Future<PaperlessFilterOption?> Function() onCreateOption;
+  final String? createActionLabel;
+  final Future<PaperlessFilterOption?> Function()? onCreateOption;
 
   @override
   State<_SingleOptionSelectionSheet> createState() =>
@@ -3795,7 +3925,7 @@ class _SingleOptionSelectionSheetState
     });
 
     try {
-      final created = await widget.onCreateOption();
+      final created = await widget.onCreateOption!();
       if (!mounted || created == null) {
         return;
       }
@@ -3844,25 +3974,27 @@ class _SingleOptionSelectionSheetState
                   ),
                 ),
                 const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: _isCreatingOption ? null : _createOption,
-                    icon: _isCreatingOption
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.add_circle_outline),
-                    label: Text(
-                      _isCreatingOption
-                          ? context.l10n.addingAction
-                          : widget.createActionLabel,
+                if (widget.onCreateOption != null) ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: _isCreatingOption ? null : _createOption,
+                      icon: _isCreatingOption
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.add_circle_outline),
+                      label: Text(
+                        _isCreatingOption
+                            ? context.l10n.addingAction
+                            : widget.createActionLabel ?? '',
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
+                  const SizedBox(height: 16),
+                ],
                 TextField(
                   controller: _searchController,
                   autofocus: true,

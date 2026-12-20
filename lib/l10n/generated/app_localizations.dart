@@ -2162,6 +2162,36 @@ abstract class AppLocalizations {
   /// **'Storage path'**
   String get storagePathLabel;
 
+  /// No description provided for @noStoragePathOption.
+  ///
+  /// In en, this message translates to:
+  /// **'No storage path'**
+  String get noStoragePathOption;
+
+  /// No description provided for @couldNotLoadStoragePaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load storage paths.'**
+  String get couldNotLoadStoragePaths;
+
+  /// No description provided for @selectStoragePathDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select storage path'**
+  String get selectStoragePathDialogTitle;
+
+  /// No description provided for @searchStoragePathsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search storage paths'**
+  String get searchStoragePathsHint;
+
+  /// No description provided for @noStoragePathsMatchSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'No storage paths match the current search.'**
+  String get noStoragePathsMatchSearch;
+
   /// No description provided for @batchEditTitle.
   ///
   /// In en, this message translates to:

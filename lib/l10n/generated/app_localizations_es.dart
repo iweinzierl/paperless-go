@@ -1183,6 +1183,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storagePathLabel => 'Ruta de almacenamiento';
 
   @override
+  String get noStoragePathOption => 'Sin ruta de almacenamiento';
+
+  @override
+  String get couldNotLoadStoragePaths =>
+      'No se pudieron cargar las rutas de almacenamiento.';
+
+  @override
+  String get selectStoragePathDialogTitle =>
+      'Seleccionar ruta de almacenamiento';
+
+  @override
+  String get searchStoragePathsHint => 'Buscar rutas de almacenamiento';
+
+  @override
+  String get noStoragePathsMatchSearch =>
+      'Ninguna ruta de almacenamiento coincide con la búsqueda actual.';
+
+  @override
   String batchEditTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

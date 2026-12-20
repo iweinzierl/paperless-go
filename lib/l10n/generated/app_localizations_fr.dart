@@ -1185,6 +1185,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storagePathLabel => 'Chemin de stockage';
 
   @override
+  String get noStoragePathOption => 'Aucun chemin de stockage';
+
+  @override
+  String get couldNotLoadStoragePaths =>
+      'Impossible de charger les chemins de stockage.';
+
+  @override
+  String get selectStoragePathDialogTitle =>
+      'Sélectionner un chemin de stockage';
+
+  @override
+  String get searchStoragePathsHint => 'Rechercher des chemins de stockage';
+
+  @override
+  String get noStoragePathsMatchSearch =>
+      'Aucun chemin de stockage ne correspond à la recherche actuelle.';
+
+  @override
   String batchEditTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
