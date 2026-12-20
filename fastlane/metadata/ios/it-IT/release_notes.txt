@@ -1,2 +1,1 @@
-- Aggiunto supporto per l'autenticazione a più fattori
-- Aggiunto supporto per l'autenticazione basata su token
+- Aggiunta la visualizzazione e la modifica del percorso di archiviazione di un documento

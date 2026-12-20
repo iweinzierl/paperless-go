@@ -1,2 +1,1 @@
-- Added support for multifactor authentication
-- Added support for token based authentication
+- Added viewing and editing the storage path of a document

@@ -1,2 +1,1 @@
-- Se añadió soporte para autenticación multifactor
-- Se añadió soporte para autenticación basada en tokens
+- Se añadió la visualización y edición de la ruta de almacenamiento de un documento
