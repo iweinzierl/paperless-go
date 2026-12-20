@@ -1164,6 +1164,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storagePathLabel => 'Storage path';
 
   @override
+  String get noStoragePathOption => 'No storage path';
+
+  @override
+  String get couldNotLoadStoragePaths => 'Could not load storage paths.';
+
+  @override
+  String get selectStoragePathDialogTitle => 'Select storage path';
+
+  @override
+  String get searchStoragePathsHint => 'Search storage paths';
+
+  @override
+  String get noStoragePathsMatchSearch =>
+      'No storage paths match the current search.';
+
+  @override
   String batchEditTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

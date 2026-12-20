@@ -471,6 +471,11 @@
     }
   },
   "storagePathLabel": "Storage path",
+  "noStoragePathOption": "No storage path",
+  "couldNotLoadStoragePaths": "Could not load storage paths.",
+  "selectStoragePathDialogTitle": "Select storage path",
+  "searchStoragePathsHint": "Search storage paths",
+  "noStoragePathsMatchSearch": "No storage paths match the current search.",
   "batchEditTitle": "{count, plural, one {Batch Edit (1 item)} other {Batch Edit ({count} items)}}",
   "@batchEditTitle": {
     "placeholders": {
