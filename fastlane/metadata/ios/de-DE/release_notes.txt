@@ -1,1 +1,2 @@
 - Ablagepfad eines Dokuments kann jetzt angezeigt und bearbeitet werden
+- Gescannte Seiten füllen jetzt die ganze PDF-Seite ohne zusätzlichen weißen Rand

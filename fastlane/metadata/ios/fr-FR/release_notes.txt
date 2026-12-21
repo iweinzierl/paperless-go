@@ -1,1 +1,2 @@
 - Ajout de l'affichage et de la modification du chemin de stockage d'un document
+- Les pages numérisées remplissent désormais toute la page PDF, sans bordure blanche supplémentaire

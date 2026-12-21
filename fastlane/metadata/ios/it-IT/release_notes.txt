@@ -1,1 +1,2 @@
 - Aggiunta la visualizzazione e la modifica del percorso di archiviazione di un documento
+- Le pagine scansionate ora riempiono l'intera pagina PDF senza bordo bianco aggiuntivo

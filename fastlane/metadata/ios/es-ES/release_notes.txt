@@ -1,1 +1,2 @@
 - Se añadió la visualización y edición de la ruta de almacenamiento de un documento
+- Las páginas escaneadas ahora ocupan toda la página PDF sin borde blanco adicional
