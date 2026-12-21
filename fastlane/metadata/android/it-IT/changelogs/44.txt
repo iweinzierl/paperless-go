@@ -1,0 +1,1 @@
+- Le pagine scansionate ora riempiono l'intera pagina PDF senza bordo bianco aggiuntivo

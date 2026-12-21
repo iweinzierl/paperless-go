@@ -1,0 +1,1 @@
+- Gescannte Seiten füllen jetzt die ganze PDF-Seite ohne zusätzlichen weißen Rand

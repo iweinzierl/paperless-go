@@ -1,0 +1,1 @@
+- Neues Homescreen-Widget öffnet den Scan-Bildschirm mit einem Tipp

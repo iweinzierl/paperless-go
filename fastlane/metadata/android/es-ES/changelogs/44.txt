@@ -1,0 +1,1 @@
+- Las páginas escaneadas ahora ocupan toda la página PDF sin borde blanco adicional

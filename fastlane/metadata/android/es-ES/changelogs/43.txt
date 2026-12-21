@@ -1,0 +1,1 @@
+- Se añadió un widget para la pantalla de inicio que abre la pantalla de escaneo con un toque

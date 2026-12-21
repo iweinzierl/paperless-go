@@ -1,0 +1,1 @@
+- Aggiunto un widget per la schermata Home che apre la schermata di scansione con un tocco
