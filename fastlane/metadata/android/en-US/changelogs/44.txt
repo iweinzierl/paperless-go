@@ -1,1 +1,3 @@
+- Added viewing and editing the storage path of a document
+- Added a home screen widget that opens the scan screen with one tap
 - Scanned pages now fill the whole PDF page without an extra white border

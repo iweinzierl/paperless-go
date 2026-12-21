@@ -1,1 +1,3 @@
+- Aggiunta la visualizzazione e la modifica del percorso di archiviazione di un documento
+- Aggiunto un widget per la schermata Home che apre la schermata di scansione con un tocco
 - Le pagine scansionate ora riempiono l'intera pagina PDF senza bordo bianco aggiuntivo

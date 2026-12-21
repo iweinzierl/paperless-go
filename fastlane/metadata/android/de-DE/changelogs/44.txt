@@ -1,1 +1,3 @@
+- Ablagepfad eines Dokuments kann jetzt angezeigt und bearbeitet werden
+- Neues Homescreen-Widget öffnet den Scan-Bildschirm mit einem Tipp
 - Gescannte Seiten füllen jetzt die ganze PDF-Seite ohne zusätzlichen weißen Rand

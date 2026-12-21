@@ -1,1 +1,3 @@
+- Se añadió la visualización y edición de la ruta de almacenamiento de un documento
+- Se añadió un widget para la pantalla de inicio que abre la pantalla de escaneo con un toque
 - Las páginas escaneadas ahora ocupan toda la página PDF sin borde blanco adicional
