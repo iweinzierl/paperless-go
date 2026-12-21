@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:paperless_ngx_app/src/core/data/local/app_temporary_files.dart';
 import 'package:paperless_ngx_app/src/features/documents/data/repositories/documents_repository.dart';
@@ -64,24 +66,53 @@ class PdfDocumentScanComposer implements DocumentScanComposer {
 
   final AppTemporaryFiles _temporaryFiles;
 
+  /// Page format for a scanned image: A4 width, the image's aspect ratio and
+  /// no margins, so the image fills the whole page without a white border.
+  @visibleForTesting
+  static PdfPageFormat pageFormatForImage(int width, int height) {
+    if (width <= 0 || height <= 0) {
+      return PdfPageFormat(
+        PdfPageFormat.a4.width,
+        PdfPageFormat.a4.height,
+        marginAll: 0,
+      );
+    }
+
+    return PdfPageFormat(
+      PdfPageFormat.a4.width,
+      PdfPageFormat.a4.width * height / width,
+      marginAll: 0,
+    );
+  }
+
+  /// Builds a PDF with one borderless page per image, in the given order.
+  @visibleForTesting
+  pw.Document buildDocument(List<pw.ImageProvider> images) {
+    final pdf = pw.Document();
+    for (final image in images) {
+      pdf.addPage(
+        pw.Page(
+          pageFormat: pageFormatForImage(image.width ?? 0, image.height ?? 0),
+          margin: pw.EdgeInsets.zero,
+          build: (context) => pw.Image(image, fit: pw.BoxFit.fill),
+        ),
+      );
+    }
+    return pdf;
+  }
+
   @override
   Future<String> composeDocument(List<String> pagePaths) async {
     if (pagePaths.isEmpty) {
       throw const DocumentsFailure('No scanned pages available.');
     }
 
-    final pdf = pw.Document();
+    final images = <pw.ImageProvider>[];
     for (final pagePath in pagePaths) {
       final pageBytes = await File(pagePath).readAsBytes();
-      final image = pw.MemoryImage(pageBytes);
-      pdf.addPage(
-        pw.Page(
-          build: (context) {
-            return pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain));
-          },
-        ),
-      );
+      images.add(pw.MemoryImage(pageBytes));
     }
+    final pdf = buildDocument(images);
 
     final directory = await _temporaryFiles.directory();
     final file = File(
