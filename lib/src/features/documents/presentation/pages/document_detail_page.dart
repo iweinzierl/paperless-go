@@ -1672,6 +1672,11 @@ class _EditDocumentMetadataPageState
         ),
         PaperlessCustomFieldDataType.monetary =>
           _buildMonetaryCustomFieldEditor(definition, value, errorText),
+        PaperlessCustomFieldDataType.date => _buildDateCustomFieldEditor(
+          definition,
+          value,
+          errorText,
+        ),
         _ => _buildTextCustomFieldEditor(definition, value, errorText),
       },
     );
@@ -1793,6 +1798,34 @@ class _EditDocumentMetadataPageState
       keyboardType: _customFieldKeyboardType(definition.dataType),
       textInputAction: TextInputAction.next,
       errorText: errorText,
+    );
+  }
+
+  Widget _buildDateCustomFieldEditor(
+    PaperlessCustomField definition,
+    Object? value,
+    String? errorText,
+  ) {
+    final controller = _controllerForCustomField(
+      definition.id,
+      value,
+      definition,
+    );
+
+    return _EditMetadataTextField(
+      controller: controller,
+      enabled: !_isBusy,
+      hintText: _customFieldHint(definition.dataType),
+      keyboardType: TextInputType.datetime,
+      textInputAction: TextInputAction.next,
+      errorText: errorText,
+      suffix: IconButton(
+        key: ValueKey('custom-field-date-picker-${definition.id}'),
+        onPressed: _isBusy
+            ? null
+            : () => _pickCustomFieldDate(definition.id, controller),
+        icon: const Icon(Icons.calendar_today_outlined),
+      ),
     );
   }
 
@@ -2240,6 +2273,39 @@ class _EditDocumentMetadataPageState
 
     setState(() {
       _createdController.text = _formatDate(picked);
+    });
+  }
+
+  Future<void> _pickCustomFieldDate(
+    int fieldId,
+    TextEditingController controller,
+  ) async {
+    final firstDate = DateTime(1900);
+    final lastDate = DateTime(2100);
+    var initialDate = DateUtils.dateOnly(
+      DateTime.tryParse(controller.text.trim()) ?? DateTime.now(),
+    );
+    if (initialDate.isBefore(firstDate)) {
+      initialDate = firstDate;
+    } else if (initialDate.isAfter(lastDate)) {
+      initialDate = lastDate;
+    }
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+
+    if (picked == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      // The controller listener stores the value for this field and clears
+      // any validation error for it.
+      controller.text = _formatDate(picked);
     });
   }
 
@@ -4721,6 +4787,14 @@ String _formatCustomFieldValue(
       return parsed.currency.trim();
     }
     return '${parsed.currency.trim()} $formattedAmount';
+  }
+
+  if (field?.dataType == PaperlessCustomFieldDataType.date) {
+    final parsed = DateTime.tryParse(value.toString().trim());
+    if (parsed == null) {
+      return value.toString();
+    }
+    return formatAbsoluteDate(parsed, localeName: context.localeName);
   }
 
   if (field?.dataType == PaperlessCustomFieldDataType.integer ||
