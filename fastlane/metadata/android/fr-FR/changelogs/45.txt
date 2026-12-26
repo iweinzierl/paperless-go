@@ -1,0 +1,1 @@
+- Les champs de date personnalisés s'affichent désormais dans votre format de date et peuvent être modifiés avec un sélecteur de date

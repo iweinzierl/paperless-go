@@ -1,2 +1,1 @@
-- Ajout de l'affichage et de la modification du chemin de stockage d'un document
-- Les pages numérisées remplissent désormais toute la page PDF, sans bordure blanche supplémentaire
+- Les champs de date personnalisés s'affichent désormais dans votre format de date et peuvent être modifiés avec un sélecteur de date

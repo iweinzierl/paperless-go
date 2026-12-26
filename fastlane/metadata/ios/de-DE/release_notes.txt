@@ -1,2 +1,1 @@
-- Ablagepfad eines Dokuments kann jetzt angezeigt und bearbeitet werden
-- Gescannte Seiten füllen jetzt die ganze PDF-Seite ohne zusätzlichen weißen Rand
+- Benutzerdefinierte Datumsfelder werden jetzt in deinem Datumsformat angezeigt und lassen sich mit einer Datumsauswahl bearbeiten

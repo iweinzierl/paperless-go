@@ -1,0 +1,1 @@
+- Los campos de fecha personalizados ahora se muestran en tu formato de fecha y se pueden editar con un selector de fecha

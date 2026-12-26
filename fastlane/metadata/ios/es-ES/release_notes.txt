@@ -1,2 +1,1 @@
-- Se añadió la visualización y edición de la ruta de almacenamiento de un documento
-- Las páginas escaneadas ahora ocupan toda la página PDF sin borde blanco adicional
+- Los campos de fecha personalizados ahora se muestran en tu formato de fecha y se pueden editar con un selector de fecha

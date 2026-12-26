@@ -1,2 +1,1 @@
-- Aggiunta la visualizzazione e la modifica del percorso di archiviazione di un documento
-- Le pagine scansionate ora riempiono l'intera pagina PDF senza bordo bianco aggiuntivo
+- I campi data personalizzati ora vengono mostrati nel tuo formato di data e possono essere modificati con un selettore di data
