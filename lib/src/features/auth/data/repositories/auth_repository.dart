@@ -157,6 +157,13 @@ class AuthRepository {
       return const AuthFailure(AuthFailureCode.serverRejectedLogin);
     }
 
+    // Redirects are not followed while custom headers are sent. A reverse
+    // proxy that doesn't accept them typically redirects to its login page.
+    final statusCode = error.response?.statusCode;
+    if (statusCode != null && statusCode >= 300 && statusCode < 400) {
+      return const AuthFailure(AuthFailureCode.serverRedirected);
+    }
+
     if (error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
         error.type == DioExceptionType.sendTimeout ||
@@ -174,6 +181,7 @@ enum AuthFailureCode {
   wrongPageInsteadOfApi,
   authenticationFailed,
   serverRejectedLogin,
+  serverRedirected,
   unableToReachServer,
   generic,
   serverMessage,

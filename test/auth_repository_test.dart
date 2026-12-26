@@ -141,6 +141,29 @@ void main() {
       );
     });
 
+    test('maps a redirect to serverRedirected', () async {
+      final dio = Dio();
+      final adapter = _FakeHttpClientAdapter();
+      dio.httpClientAdapter = adapter;
+
+      // What a reverse proxy sends that doesn't accept the request, while the
+      // app doesn't follow redirects.
+      adapter.enqueueJson(body: <String, Object?>{}, statusCode: 302);
+
+      await expectLater(
+        AuthRepository(
+          dio,
+        ).signInWithToken(serverUrl: 'https://example.com', token: 'token-123'),
+        throwsA(
+          isA<AuthFailure>().having(
+            (failure) => failure.code,
+            'code',
+            AuthFailureCode.serverRedirected,
+          ),
+        ),
+      );
+    });
+
     test('maps a connection error to unableToReachServer', () async {
       final dio = Dio();
       final adapter = _FakeHttpClientAdapter();
