@@ -83,11 +83,11 @@ class PaperlessDocumentCard extends ConsumerWidget {
                               image: thumbnailImageProvider,
                               fit: BoxFit.cover,
                             )
-                          : Image.network(
-                              repository
-                                  .buildDocumentThumbnailUri(document.id)
-                                  .toString(),
-                              headers: repository.buildAuthenticatedHeaders(),
+                          : Image(
+                              image: repository
+                                  .buildDocumentThumbnailNetworkImage(
+                                    document.id,
+                                  ),
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
                                 return _ThumbnailFallback(document: document);
