@@ -2,7 +2,7 @@ import Flutter
 import UIKit
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, FlutterStreamHandler {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, FlutterStreamHandler {
   private let channelName = "com.github.iweinzierl.paperlessgo/open_document"
   private let eventsChannelName = "com.github.iweinzierl.paperlessgo/open_document/events"
   private var pendingInitialPdfPath: String?
@@ -12,36 +12,55 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Runs before the scene connects and the storyboard creates the
+    // FlutterViewController, so the Dart side sees these defaults on start.
     applyScreenshotLaunchConfigurationIfNeeded()
-    GeneratedPluginRegistrant.register(with: self)
-    if let flutterViewController = window?.rootViewController as? FlutterViewController {
-      let methodChannel = FlutterMethodChannel(
-        name: channelName,
-        binaryMessenger: flutterViewController.binaryMessenger
-      )
-      methodChannel.setMethodCallHandler { [weak self] call, result in
-        guard let self else {
-          result(nil)
-          return
-        }
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
-        switch call.method {
-        case "consumeInitialPdfPath":
-          result(self.pendingInitialPdfPath)
-          self.pendingInitialPdfPath = nil
-        default:
-          result(FlutterMethodNotImplemented)
-        }
+  // Under the UIScene life cycle the window and root view controller do not
+  // exist yet in didFinishLaunchingWithOptions. Flutter calls this once the
+  // implicit engine (created by the storyboard's FlutterViewController) is ready.
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    let messenger = engineBridge.applicationRegistrar.messenger()
+    let methodChannel = FlutterMethodChannel(
+      name: channelName,
+      binaryMessenger: messenger
+    )
+    methodChannel.setMethodCallHandler { [weak self] call, result in
+      guard let self else {
+        result(nil)
+        return
       }
 
-      let eventChannel = FlutterEventChannel(
-        name: eventsChannelName,
-        binaryMessenger: flutterViewController.binaryMessenger
-      )
-      eventChannel.setStreamHandler(self)
+      switch call.method {
+      case "consumeInitialPdfPath":
+        result(self.pendingInitialPdfPath)
+        self.pendingInitialPdfPath = nil
+      default:
+        result(FlutterMethodNotImplemented)
+      }
     }
 
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    let eventChannel = FlutterEventChannel(
+      name: eventsChannelName,
+      binaryMessenger: messenger
+    )
+    eventChannel.setStreamHandler(self)
+  }
+
+  /// Imports a PDF opened with "Open in Paperless Go" and hands its local copy
+  /// to Dart. Returns false for anything that is not a PDF.
+  @discardableResult
+  func handleIncomingUrl(_ url: URL) -> Bool {
+    guard let importedPdfPath = importPdf(from: url) else {
+      return false
+    }
+
+    deliver(pdfPath: importedPdfPath)
+    return true
   }
 
   private func applyScreenshotLaunchConfigurationIfNeeded() {
@@ -225,8 +244,9 @@ import UIKit
     open url: URL,
     options: [UIApplication.OpenURLOptionsKey: Any] = [:]
   ) -> Bool {
-    if let importedPdfPath = importPdf(from: url) {
-      deliver(pdfPath: importedPdfPath)
+    // UIKit no longer calls this under the UIScene life cycle (SceneDelegate
+    // handles URLs), but it stays harmless as a fallback.
+    if handleIncomingUrl(url) {
       return true
     }
 
@@ -301,5 +321,41 @@ import UIKit
         allowedCharacters.contains(scalar) ? Character(scalar) : "_"
       }
     )
+  }
+}
+
+/// Scene delegate named in Info.plist (`UIApplicationSceneManifest`).
+/// FlutterSceneDelegate keeps the storyboard's FlutterViewController as the
+/// window's root view controller and forwards scene events to plugins; this
+/// subclass only routes "Open in Paperless Go" PDFs to the AppDelegate.
+class SceneDelegate: FlutterSceneDelegate {
+  private var appDelegate: AppDelegate? {
+    UIApplication.shared.delegate as? AppDelegate
+  }
+
+  // Cold start: the opened file arrives with the connection options. No Dart
+  // listener exists yet, so the path waits in pendingInitialPdfPath until Dart
+  // calls consumeInitialPdfPath.
+  override func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
+
+    for context in connectionOptions.urlContexts {
+      appDelegate?.handleIncomingUrl(context.url)
+    }
+  }
+
+  // App already running or suspended: the event sink delivers the path.
+  override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    let remaining = URLContexts.filter { context in
+      !(appDelegate?.handleIncomingUrl(context.url) ?? false)
+    }
+
+    if !remaining.isEmpty {
+      super.scene(scene, openURLContexts: remaining)
+    }
   }
 }
